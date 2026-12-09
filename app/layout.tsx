@@ -5,6 +5,7 @@ import "./globals.css";
 import Providers from "./components/Providers";
 import ToastProvider from "./(providers)/toast.provider";
 import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Header />
           </Suspense>
           <ToastProvider>{children}</ToastProvider>
+          <Footer />
         </Providers>
       </body>
     </html>

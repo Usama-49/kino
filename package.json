@@ -12,13 +12,14 @@
     "@imagekit/next": "^2.1.6",
     "axios": "^1.21.0",
     "bcryptjs": "^3.0.3",
+    "cross-spawn": "^8.0.0",
     "imagekit": "^6.0.0",
     "lucide-react": "^1.68.0",
-    "mongoose": "^9.11.4",
-    "next": "16.4.2",
+    "mongoose": "^9.13.2",
+    "next": "^16.5.0",
     "next-auth": "^4.24.15",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
     "react-toastify": "^11.2.0"
   },
@@ -29,8 +30,12 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.9"
   }
 }

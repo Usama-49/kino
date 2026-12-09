@@ -4,6 +4,7 @@ import videoModel from "@/models/video.model";
 import { imagekit } from "@/lib/imagekit";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 
 export async function DELETE(
   request: NextRequest,
@@ -62,5 +63,35 @@ export async function DELETE(
       { error: "Failed to delete video and associated file" },
       { status: 500 },
     );
+  }
+}
+
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ error: "Invalid video ID" }, { status: 400 });
+    }
+
+    await connectToDB();
+
+    const video = await videoModel
+      .findById(id)
+      .populate("user", "email")
+      .lean();
+
+    if (!video) {
+      return NextResponse.json({ error: "Video not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(video, { status: 200 });
+  } catch (err) {
+    console.error("Failed to fetch video by ID:", err);
+    return NextResponse.json({ error: "Failed to fetch video!" }, { status: 500 });
   }
 }

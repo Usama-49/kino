@@ -2,7 +2,7 @@
 
 A full-stack, full-featured video sharing platform where users can upload, stream, and interact with videos seamlessly.
 
-> ✅ **Status:** Completed (Final touch & minor optimizations on the way 🔃)
+> ✅ **Status:** Completed (Future optimizations on the way 🔃)
 
 ---
 
@@ -24,12 +24,12 @@ A full-stack, full-featured video sharing platform where users can upload, strea
 
 ## 🏗️ Current Progress & Roadmap
 
-- [x] Database caching utility (`lib/db.ts`) configured for serverless HMR.
-- [x] Database models established (`User`, `Video`).
-- [x] Authentication setup (NextAuth credentials provider).
-- [x] ImageKit integration for video uploads.
-- [x] Core API routes (Video CRUD operations).
-- [x] Frontend feed, player UI, and upload dashboard.
+- [x] Database caching utility (`lib/db.ts`) configured for serverless HMR
+- [x] Database models established (`User`, `Video`)
+- [x] Authentication setup (NextAuth Oauth 2.0)
+- [x] ImageKit integration for video uploads
+- [x] Core API routes (Video CRUD operations)
+- [x] Frontend feed, player UI, and upload dashboard
 
 ---
 
@@ -46,9 +46,8 @@ npm install
 
 ### 3. Set up environment variables
 
-Create a `.env` file in the root directory (refer to `.env.example`):
-MONGO_URI=your_mongodb_connection_string
-NEXTAUTH_SECRET=your_nextauth_secret
+Create a `.env` file in the root directory or rename `.env.example` to `.env`
+and enter all your credentials
 
 ### 4. Run the development server
 

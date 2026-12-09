@@ -13,36 +13,42 @@ export async function proxy(request: NextRequest) {
 
   const isAuthenticated = !!token;
 
-  // 2. Identify target route categories
-  const isAuthRoute = pathname.startsWith("/login") || pathname.startsWith("/register");
+  // 2. Redirect legacy /login or /register URLs to /signin
+  if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
+    return NextResponse.redirect(new URL("/signin", request.url));
+  }
+
+  // 3. Identify target route categories
+  const isAuthRoute = pathname.startsWith("/signin");
   const isProtectedRoute =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/profile") ||
     pathname.startsWith("/upload");
 
-  // 3. Unauthenticated user trying to visit private pages -> Kick to /login
+  // 4. Unauthenticated user trying to visit private pages -> Redirect to /signin
   if (isProtectedRoute && !isAuthenticated) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    const signInUrl = new URL("/signin", request.url);
+    signInUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(signInUrl);
   }
 
-  // 4. Already authenticated user trying to visit /login or /register -> Redirect to home /
+  // 5. Already authenticated user trying to visit /signin -> Redirect to home /
   if (isAuthRoute && isAuthenticated) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  // 5. Allow request to proceed as normal
+  // 6. Allow request to proceed as normal
   return NextResponse.next();
 }
 
-// 6. Matcher config: Run proxy.ts on protected and auth routes
+// 7. Matcher config: Run proxy.ts on protected, auth, and legacy auth routes
 export const config = {
   matcher: [
     "/dashboard/:path*",
     "/profile/:path*",
     "/upload",
     "/upload/:path*",
+    "/signin",
     "/login",
     "/register",
   ],

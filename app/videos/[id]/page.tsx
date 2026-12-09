@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use, Suspense } from "react";
+import { useEffect, useRef, useState, use, Suspense } from "react";
 import { Video as IKVideo } from "@imagekit/next";
 import { Loader2, ArrowLeft, User } from "lucide-react";
 import Link from "next/link";
@@ -11,17 +11,22 @@ function VideoDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [video, setVideo] = useState<IVideo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const playerWrapperRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     async function fetchVideo() {
       try {
-        const res = await fetch(`/api/video`);
-        if (!res.ok) throw new Error("Failed to fetch video list");
-        const data: IVideo[] = await res.json();
-        const found = data.find((v) => v._id === id);
+        setLoading(true);
+        setError(null);
 
-        if (!found) throw new Error("Video not found");
-        setVideo(found);
+        const res = await fetch(`/api/video/${id}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to load video");
+        }
+
+        setVideo(data as IVideo);
       } catch (err: unknown) {
         if (err instanceof Error) {
           setError(err.message);
@@ -36,6 +41,23 @@ function VideoDetailContent({ params }: { params: Promise<{ id: string }> }) {
     fetchVideo();
   }, [id]);
 
+  // Only pause on unmount—keep src intact so playback always works
+  useEffect(() => {
+    const wrapper = playerWrapperRef.current;
+
+    return () => {
+      const videoEl = wrapper?.querySelector("video");
+      if (videoEl) {
+        videoEl.pause();
+      }
+    };
+  }, []);
+
+  const pausePlayer = () => {
+    const videoEl = playerWrapperRef.current?.querySelector("video");
+    videoEl?.pause();
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -46,13 +68,14 @@ function VideoDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
   if (error || !video) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
         <p className="text-sm font-medium text-red-400">{error || "Video not found"}</p>
         <Link
           href="/"
-          className="mt-4 flex items-center gap-2 text-sm text-zinc-400 hover:text-zinc-200"
+          className="group inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-all duration-200 hover:border-indigo-500/40 hover:bg-zinc-900 hover:text-white active:scale-95"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to Feed
+          <ArrowLeft className="h-4 w-4 text-zinc-400 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-indigo-400" />
+          <span>Back to Feed</span>
         </Link>
       </div>
     );
@@ -62,12 +85,17 @@ function VideoDetailContent({ params }: { params: Promise<{ id: string }> }) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-100"
+        onClick={pausePlayer}
+        className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3.5 py-2 text-xs font-semibold text-zinc-300 transition-all duration-200 hover:border-indigo-500/40 hover:bg-zinc-900 hover:text-white active:scale-95"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to Feed
+        <ArrowLeft className="h-4 w-4 text-zinc-400 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-indigo-400" />
+        <span>Back to Feed</span>
       </Link>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2 shadow-2xl">
+      <div
+        ref={playerWrapperRef}
+        className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2 shadow-2xl"
+      >
         <IKVideo
           urlEndpoint={process.env.NEXT_PUBLIC_URL_ENDPOINT}
           src={video.videoUrl}
@@ -101,7 +129,6 @@ function VideoDetailContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function VideoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    // changed: pass params promise straight into the Suspense child
     <Suspense
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center">
