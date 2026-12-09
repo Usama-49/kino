@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -9,6 +9,18 @@ import { FcGoogle } from "react-icons/fc";
 
 const LoginPage = () => {
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  // Reset button state if the user hits the browser Back button from Google OAuth (bfcache restore)
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsRedirecting(false);
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   const handleGoogleSignIn = async () => {
     try {
